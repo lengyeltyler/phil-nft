@@ -20,6 +20,7 @@ const RENDERER_ABI = [
 const ALLOWED_SVG_TAGS = new Set([
   'svg',
   'g',
+  'image',
   'path',
   'rect',
   'circle',
