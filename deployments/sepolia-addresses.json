@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-03-14T07:19:03.059Z",
+  "network": "sepolia",
+  "chainId": 11155111,
+  "deployer": "0x4Ee37995416698B0CdBE10dA68d5Fc182dC3Dc62",
+  "contracts": {
+    "svgStorage": "0x77C1A28296d39fb91F7575e85A4493E5036B8A4c",
+    "layerRegistry": "0xdA7213b2EB8FE33993655865b8e089908d29A0eB",
+    "philNft": "0xAeE433F6B58340925B22341a0673e4019427194E"
+  },
+  "manifests": {
+    "layerCatalog": "generated/layer-catalog.json",
+    "uploadManifest": "upload-manifest.json",
+    "registryManifest": "generated/registry-manifest.json"
+  },
+  "frontendAbis": {
+    "PhilSVGStorage": "generated/abis/PhilSVGStorage.json",
+    "PhilLayerRegistry": "generated/abis/PhilLayerRegistry.json",
+    "PhilNFT": "generated/abis/PhilNFT.json"
+  },
+  "verification": {
+    "attempted": false,
+    "verified": false,
+    "reason": "ETHERSCAN_API_KEY is not configured."
+  }
+}

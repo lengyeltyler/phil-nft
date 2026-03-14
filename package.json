@@ -1,0 +1,36 @@
+{
+  "name": "phil-sepolia",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=18.20.0"
+  },
+  "scripts": {
+    "clean": "find artifacts cache out frontend-local/dist -mindepth 1 -depth -delete 2>/dev/null || true",
+    "compile": "hardhat compile",
+    "catalog:build": "node scripts/build-layer-catalog.mjs",
+    "upload:sepolia": "node scripts/upload-svgs.mjs",
+    "deploy:sepolia": "node scripts/deploy-sepolia.mjs",
+    "export:abis": "node scripts/export-abis.mjs",
+    "frontend:dev": "vite --config frontend-local/vite.config.mjs",
+    "frontend:build": "vite build --config frontend-local/vite.config.mjs",
+    "frontend:preview": "vite preview --config frontend-local/vite.config.mjs",
+    "node": "hardhat node",
+    "test": "npm run compile && node scripts/run-tests.mjs"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "5.1.4",
+    "dotenv": "16.6.1",
+    "hardhat": "2.28.4",
+    "vite": "7.3.1"
+  },
+  "dependencies": {
+    "@trufflesuite/bigint-buffer": "^1.1.10",
+    "@walletconnect/ethereum-provider": "2.21.1",
+    "ethers": "6.16.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "secp256k1": "^5.0.1",
+    "solady": "0.0.281"
+  }
+}

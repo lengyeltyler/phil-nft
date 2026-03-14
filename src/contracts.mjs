@@ -1,0 +1,89 @@
+import fs from "node:fs";
+import path from "node:path";
+
+import dotenv from "dotenv";
+import { ethers } from "ethers";
+
+import {
+  ARTIFACTS_DIR,
+  FRONTEND_ABI_DIR,
+  FRONTEND_DIR,
+  REPO_ROOT,
+  ensureDir,
+  writeJson
+} from "./workspace.mjs";
+
+dotenv.config();
+
+export const CONTRACT_NAMES = ["PhilSVGStorage", "PhilLayerRegistry", "PhilNFT"];
+
+export function artifactPath(contractName) {
+  return path.join(ARTIFACTS_DIR, "contracts", `${contractName}.sol`, `${contractName}.json`);
+}
+
+export function loadArtifact(contractName) {
+  return JSON.parse(fs.readFileSync(artifactPath(contractName), "utf8"));
+}
+
+export function getSepoliaProvider() {
+  const rpcUrl = process.env.RPC_URL_SEPOLIA || process.env.RPC_URL;
+  if (!rpcUrl) {
+    throw new Error("Missing RPC_URL_SEPOLIA or RPC_URL in the environment");
+  }
+
+  return new ethers.JsonRpcProvider(rpcUrl);
+}
+
+export function getSepoliaWallet(provider = getSepoliaProvider()) {
+  if (!process.env.PRIVATE_KEY) {
+    throw new Error("Missing PRIVATE_KEY in the environment");
+  }
+
+  return new ethers.Wallet(process.env.PRIVATE_KEY, provider);
+}
+
+export async function deployContract(contractName, signer, constructorArgs = []) {
+  const artifact = loadArtifact(contractName);
+  const factory = new ethers.ContractFactory(artifact.abi, artifact.bytecode, signer);
+  const contract = await factory.deploy(...constructorArgs);
+  await contract.waitForDeployment();
+  return contract;
+}
+
+export function exportAbis(outputDir = FRONTEND_ABI_DIR) {
+  ensureDir(outputDir);
+
+  const index = {};
+  for (const contractName of CONTRACT_NAMES) {
+    const artifact = loadArtifact(contractName);
+    const targetPath = path.join(outputDir, `${contractName}.json`);
+    writeJson(targetPath, artifact.abi);
+    index[contractName] = path.relative(REPO_ROOT, targetPath);
+  }
+
+  return index;
+}
+
+export function writeFrontendContractsConfig(addresses) {
+  const payload = {
+    network: addresses.network,
+    chainId: addresses.chainId,
+    contracts: {
+      svgStorage: {
+        address: addresses.contracts.svgStorage,
+        abi: loadArtifact("PhilSVGStorage").abi
+      },
+      layerRegistry: {
+        address: addresses.contracts.layerRegistry,
+        abi: loadArtifact("PhilLayerRegistry").abi
+      },
+      philNft: {
+        address: addresses.contracts.philNft,
+        abi: loadArtifact("PhilNFT").abi
+      }
+    }
+  };
+
+  writeJson(path.join(FRONTEND_DIR, "public", "contracts.json"), payload);
+  return payload;
+}

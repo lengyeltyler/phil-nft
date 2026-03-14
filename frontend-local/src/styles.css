@@ -1,0 +1,300 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap");
+
+:root {
+  color-scheme: light;
+  --canvas: #f7f1e8;
+  --paper: rgba(255, 248, 238, 0.9);
+  --ink: #1b1612;
+  --muted: #6b6055;
+  --accent: #0e7c74;
+  --accent-strong: #075952;
+  --ember: #d77137;
+  --border: rgba(27, 22, 18, 0.12);
+  --shadow: 0 24px 64px rgba(55, 34, 18, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(215, 113, 55, 0.18), transparent 30%),
+    radial-gradient(circle at top right, rgba(14, 124, 116, 0.16), transparent 28%),
+    linear-gradient(180deg, #f9f3eb 0%, #efe5d5 100%);
+  color: var(--ink);
+  font-family: "Space Grotesk", sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.page-shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 32px 20px 56px;
+}
+
+.hero-panel,
+.preview-panel,
+.traits-panel,
+.contracts-panel {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+}
+
+.hero-panel {
+  padding: 32px;
+}
+
+.hero-copy h1,
+.panel-header h2 {
+  margin: 0;
+  font-family: "Fraunces", serif;
+}
+
+.hero-copy h1 {
+  max-width: 12ch;
+  font-size: clamp(2.8rem, 4vw, 4.8rem);
+  line-height: 0.95;
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  color: var(--accent-strong);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.hero-text,
+.panel-header p,
+.muted {
+  color: var(--muted);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.primary-button,
+.secondary-button,
+.mint-button,
+.token-picker button {
+  border: none;
+  border-radius: 999px;
+  padding: 12px 18px;
+  cursor: pointer;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.primary-button,
+.mint-button,
+.token-picker button {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+  color: white;
+}
+
+.secondary-button {
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.status-bar,
+.token-meta,
+.address-grid,
+.content-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.status-bar {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin-top: 26px;
+}
+
+.status-bar > div,
+.token-meta > div,
+.address-card,
+.trait-card {
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(27, 22, 18, 0.08);
+}
+
+.status-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.content-grid {
+  grid-template-columns: minmax(320px, 1.05fr) minmax(280px, 0.95fr);
+  margin-top: 28px;
+}
+
+.preview-panel,
+.traits-panel,
+.contracts-panel {
+  padding: 24px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.panel-header p {
+  margin: 6px 0 0;
+  max-width: 36ch;
+}
+
+.token-picker {
+  display: flex;
+  gap: 10px;
+}
+
+.token-picker input {
+  width: 112px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.92);
+  padding: 12px 16px;
+}
+
+.art-frame {
+  margin-top: 18px;
+  border-radius: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top, rgba(14, 124, 116, 0.22), transparent 45%),
+    linear-gradient(180deg, rgba(253, 248, 242, 0.9) 0%, rgba(241, 231, 217, 0.96) 100%);
+  border: 1px solid rgba(27, 22, 18, 0.08);
+  min-height: 420px;
+  display: grid;
+  place-items: center;
+}
+
+.art-frame img {
+  display: block;
+  width: min(100%, 620px);
+  height: auto;
+}
+
+.art-placeholder {
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.token-meta {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin-top: 18px;
+}
+
+.trait-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.trait-label {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.trait-value {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.contracts-panel {
+  margin-top: 28px;
+}
+
+.address-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin-top: 18px;
+}
+
+.address-card code {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 0.92rem;
+}
+
+.error-copy {
+  color: #8d2d1b;
+}
+
+@media (max-width: 920px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-header {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-shell {
+    padding-inline: 14px;
+  }
+
+  .hero-panel,
+  .preview-panel,
+  .traits-panel,
+  .contracts-panel {
+    border-radius: 22px;
+    padding: 18px;
+  }
+
+  .hero-copy h1 {
+    font-size: 2.6rem;
+  }
+
+  .token-picker {
+    width: 100%;
+  }
+
+  .token-picker input,
+  .token-picker button {
+    width: 100%;
+  }
+
+  .token-picker {
+    flex-direction: column;
+  }
+}
