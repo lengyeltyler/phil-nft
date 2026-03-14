@@ -77,9 +77,16 @@ These remain part of the supported repo architecture and pass local tests. Live 
 4. It loads the raw SVG bytes for each asset from `PhilSVGStorage`.
 5. It composites the final token image from bottom to top:
    - `BgColor` first
+   - optional `BodyBase` before `Body` when `zkPhilLayers/BodyBase/` is populated
    - `Top` last
 
 This preserves the old renderer-facing API without restoring the removed fragment slot system.
+
+## BodyBase compatibility
+
+The layer stack keeps a 13th-slot-compatible placeholder directly under `Body`. By default that slot remains `Special` and is skipped. If a `zkPhilLayers/BodyBase/` tree is present, the catalog replaces that placeholder with `BodyBase`, uploads its SVGs, and registers matching variants keyed to the same `Body1` through `Body4` style names and colors.
+
+`PhilRenderer` and `PhilNFT` both treat `BodyBase` as a dependent layer rather than an independent random roll. During render or mint, they resolve the chosen `Body` variant first and then select the `BodyBase` variant with the same style and color so the base always sits behind the body artwork.
 
 ## Deployment flows
 

@@ -12,10 +12,11 @@ const networks = {
 
 const sepoliaUrl = String(process.env.RPC_URL_SEPOLIA || '').trim();
 const privateKey = String(process.env.PRIVATE_KEY || '').trim();
+const hasValidPrivateKey = /^(0x)?[0-9a-fA-F]{64}$/.test(privateKey);
 if (sepoliaUrl) {
   networks.sepolia = {
     url: sepoliaUrl,
-    accounts: privateKey ? [privateKey] : []
+    accounts: hasValidPrivateKey ? [privateKey.startsWith('0x') ? privateKey : `0x${privateKey}`] : []
   };
 }
 

@@ -59,6 +59,9 @@ contract PhilRenderer {
     uint8 private constant MIX_MODE_PERMUTE = 2;
     uint8 private constant MAX_LAYER_COUNT = 13;
     uint8 private constant MAX_SELECTIONS_PER_LAYER = 3;
+    uint16 private constant BODY_LAYER_ID = 5;
+    uint16 private constant BODY_BASE_LAYER_ID = 6;
+    bytes32 private constant BODY_BASE_LAYER_HASH = keccak256("BodyBase");
 
     IPhilLayerRegistry public immutable layerRegistry;
     IPhilSVGStorage public immutable svgStorage;
@@ -248,6 +251,18 @@ contract PhilRenderer {
         view
         returns (uint32[3] memory selectedVariantIds, uint8 selectionCount)
     {
+        if (layerId == BODY_BASE_LAYER_ID && _isBodyBaseLayer()) {
+            return _selectBodyBaseVariants(seed);
+        }
+
+        return _selectLayerVariantsRaw(seed, layerId);
+    }
+
+    function _selectLayerVariantsRaw(bytes32 seed, uint16 layerId)
+        internal
+        view
+        returns (uint32[3] memory selectedVariantIds, uint8 selectionCount)
+    {
         (, , uint8 minSelections, uint8 maxSelections) = layerRegistry.getLayer(layerId);
         uint32[] memory layerVariants = layerRegistry.getLayerVariantIds(layerId);
 
@@ -281,6 +296,62 @@ contract PhilRenderer {
 
             selectedVariantIds[selectionIndex] = variantId;
         }
+    }
+
+    function _selectBodyBaseVariants(bytes32 seed)
+        internal
+        view
+        returns (uint32[3] memory selectedVariantIds, uint8 selectionCount)
+    {
+        uint32[] memory bodyBaseVariants = layerRegistry.getLayerVariantIds(BODY_BASE_LAYER_ID);
+        if (bodyBaseVariants.length == 0) {
+            return (selectedVariantIds, 0);
+        }
+
+        (uint32[3] memory bodyVariantIds, uint8 bodySelectionCount) =
+            _selectLayerVariantsRaw(seed, BODY_LAYER_ID);
+        if (bodySelectionCount == 0) {
+            return (selectedVariantIds, 0);
+        }
+
+        (, , string memory bodyStyle, string memory bodyColor) = layerRegistry.getVariant(bodyVariantIds[0]);
+        uint32 matchedVariantId = _findMatchingVariant(BODY_BASE_LAYER_ID, bodyStyle, bodyColor);
+
+        if (matchedVariantId == 0) {
+            return _selectLayerVariantsRaw(seed, BODY_BASE_LAYER_ID);
+        }
+
+        selectedVariantIds[0] = matchedVariantId;
+        return (selectedVariantIds, 1);
+    }
+
+    function _findMatchingVariant(uint16 layerId, string memory style, string memory color)
+        internal
+        view
+        returns (uint32)
+    {
+        uint32[] memory variantIds = layerRegistry.getLayerVariantIds(layerId);
+        bytes32 styleHash = keccak256(bytes(style));
+        bytes32 colorHash = keccak256(bytes(color));
+
+        for (uint256 index = 0; index < variantIds.length; index++) {
+            uint32 variantId = variantIds[index];
+            (, , string memory variantStyle, string memory variantColor) = layerRegistry.getVariant(variantId);
+
+            if (
+                keccak256(bytes(variantStyle)) == styleHash
+                    && keccak256(bytes(variantColor)) == colorHash
+            ) {
+                return variantId;
+            }
+        }
+
+        return 0;
+    }
+
+    function _isBodyBaseLayer() internal view returns (bool) {
+        (string memory layerName, , , ) = layerRegistry.getLayer(BODY_BASE_LAYER_ID);
+        return keccak256(bytes(layerName)) == BODY_BASE_LAYER_HASH;
     }
 
     function _alreadySelected(uint32[3] memory selectedVariantIds, uint8 limit, uint32 variantId)

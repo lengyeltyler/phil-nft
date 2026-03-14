@@ -18,6 +18,11 @@ dotenv.config();
 export const CONTRACT_NAMES = ["PhilSVGStorage", "PhilLayerRegistry", "PhilNFT"];
 
 export function artifactPath(contractName) {
+  const manualArtifact = path.join(ARTIFACTS_DIR, "manual-compile", `${contractName}.json`);
+  if (fs.existsSync(manualArtifact)) {
+    return manualArtifact;
+  }
+
   const hardhatArtifact = path.join(
     ARTIFACTS_DIR,
     "contracts",
@@ -28,7 +33,7 @@ export function artifactPath(contractName) {
     return hardhatArtifact;
   }
 
-  return path.join(ARTIFACTS_DIR, "manual-compile", `${contractName}.json`);
+  return manualArtifact;
 }
 
 export function loadArtifact(contractName) {

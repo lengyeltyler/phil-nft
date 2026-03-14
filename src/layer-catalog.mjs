@@ -33,21 +33,33 @@ export const PHIL_CANVAS = {
   viewBox: "0 0 420 420"
 };
 
-export const PHIL_LAYER_ORDER = [
-  { name: "Top", minSelections: 1, maxSelections: 1 },
-  { name: "Eyes", minSelections: 1, maxSelections: 1 },
-  { name: "JawNose", minSelections: 1, maxSelections: 1 },
-  { name: "Teeth", minSelections: 1, maxSelections: 1 },
-  { name: "Spikes", minSelections: 1, maxSelections: 1 },
-  { name: "Body", minSelections: 1, maxSelections: 1 },
-  { name: "Special", minSelections: 0, maxSelections: 0 },
-  { name: "BgOverlay", minSelections: 1, maxSelections: 3 },
-  { name: "BgDust", minSelections: 1, maxSelections: 1 },
-  { name: "BgSpiral", minSelections: 1, maxSelections: 1 },
-  { name: "BgStars", minSelections: 1, maxSelections: 1 },
-  { name: "BgNebula", minSelections: 1, maxSelections: 1 },
-  { name: "BgColor", minSelections: 1, maxSelections: 1 }
-];
+const BODY_BASE_DIR_NAME = "BodyBase";
+
+export function hasBodyBaseAssets(rootDir = ZK_PHIL_LAYERS_DIR) {
+  return fs.existsSync(path.join(rootDir, BODY_BASE_DIR_NAME));
+}
+
+export function getPhilLayerOrder(rootDir = ZK_PHIL_LAYERS_DIR) {
+  return [
+    { name: "Top", minSelections: 1, maxSelections: 1 },
+    { name: "Eyes", minSelections: 1, maxSelections: 1 },
+    { name: "JawNose", minSelections: 1, maxSelections: 1 },
+    { name: "Teeth", minSelections: 1, maxSelections: 1 },
+    { name: "Spikes", minSelections: 1, maxSelections: 1 },
+    { name: "Body", minSelections: 1, maxSelections: 1 },
+    hasBodyBaseAssets(rootDir)
+      ? { name: "BodyBase", minSelections: 1, maxSelections: 1 }
+      : { name: "Special", minSelections: 0, maxSelections: 0 },
+    { name: "BgOverlay", minSelections: 1, maxSelections: 3 },
+    { name: "BgDust", minSelections: 1, maxSelections: 1 },
+    { name: "BgSpiral", minSelections: 1, maxSelections: 1 },
+    { name: "BgStars", minSelections: 1, maxSelections: 1 },
+    { name: "BgNebula", minSelections: 1, maxSelections: 1 },
+    { name: "BgColor", minSelections: 1, maxSelections: 1 }
+  ];
+}
+
+export const PHIL_LAYER_ORDER = getPhilLayerOrder();
 
 const EXPECTED_COUNTS = {
   Top: { assets: 13, variants: 13 },
@@ -56,6 +68,7 @@ const EXPECTED_COUNTS = {
   Teeth: { assets: 26, variants: 26 },
   Spikes: { assets: 65, variants: 65 },
   Body: { assets: 52, variants: 52 },
+  BodyBase: { assets: 52, variants: 52 },
   Special: { assets: 0, variants: 0 },
   BgOverlay: { assets: 39, variants: 39 },
   BgDust: { assets: 13, variants: 13 },
@@ -364,6 +377,22 @@ function buildSpecialLayer() {
   return { assets: [], variants: [] };
 }
 
+function buildBodyBaseLayer(rootDir, layerId) {
+  const layerName = "BodyBase";
+  const groups = Array.from({ length: 4 }, (_, index) => {
+    const styleNumber = index + 1;
+    return {
+      relativeDir: path.join("BodyBase", `BodyBase${styleNumber}`),
+      sublayer: `BodyBase${styleNumber}`,
+      style: `Body${styleNumber}`,
+      parseColor: (fileName) => parseSimpleColor(fileName, `BodyBase${styleNumber}`),
+      label: (color) => `BodyBase${styleNumber} ${color}`
+    };
+  });
+
+  return buildSingleAssetGroupLayer(rootDir, layerId, layerName, groups);
+}
+
 function buildLayer(rootDir, layer) {
   const { id, name } = layer;
 
@@ -438,6 +467,8 @@ function buildLayer(rootDir, layer) {
           parseColor: (fileName) => parseSimpleColor(fileName, "Body4")
         }
       ]);
+    case "BodyBase":
+      return buildBodyBaseLayer(rootDir, id);
     case "Special":
       return buildSpecialLayer();
     case "BgOverlay":
@@ -544,7 +575,8 @@ function validateLayerCounts(layer) {
 }
 
 export function buildLayerCatalog(rootDir = ZK_PHIL_LAYERS_DIR) {
-  const layers = PHIL_LAYER_ORDER.map((definition, index) => {
+  const layerOrder = getPhilLayerOrder(rootDir);
+  const layers = layerOrder.map((definition, index) => {
     const layer = {
       id: index,
       name: definition.name,
@@ -560,13 +592,16 @@ export function buildLayerCatalog(rootDir = ZK_PHIL_LAYERS_DIR) {
 
   const assets = layers.flatMap((layer) => layer.assets);
   const variants = layers.flatMap((layer) => layer.variants);
+  const hasBodyBaseLayer = layers.some((layer) => layer.name === "BodyBase");
+  const expectedAssetCount = hasBodyBaseLayer ? 533 : 481;
+  const expectedVariantCount = hasBodyBaseLayer ? 507 : 455;
 
-  if (assets.length !== 481) {
-    throw new Error(`Expected 481 SVG assets, found ${assets.length}`);
+  if (assets.length !== expectedAssetCount) {
+    throw new Error(`Expected ${expectedAssetCount} SVG assets, found ${assets.length}`);
   }
 
-  if (variants.length !== 455) {
-    throw new Error(`Expected 455 variants, found ${variants.length}`);
+  if (variants.length !== expectedVariantCount) {
+    throw new Error(`Expected ${expectedVariantCount} variants, found ${variants.length}`);
   }
 
   return {

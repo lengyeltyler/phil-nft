@@ -11,6 +11,8 @@ The current catalog was built from:
 - `13` colors
 - `13` ordered layers
 
+If a `zkPhilLayers/BodyBase/` folder is added, the empty placeholder slot under `Body` is replaced by `BodyBase`. In that configuration the catalog grows to `533` SVG files and `507` selectable variants, and `BodyBase` is automatically matched to the selected `Body` style and color.
+
 ## Colors
 
 The supported color set is:
@@ -41,7 +43,7 @@ This is the canonical stack order stored in the registry, from top to bottom:
 | 4 | `Teeth` | exactly 1 | 26 | 26 |
 | 5 | `Spikes` | exactly 1 | 65 | 65 |
 | 6 | `Body` | exactly 1 | 52 | 52 |
-| 7 | `Special` | placeholder, skip | 0 | 0 |
+| 7 | `Special` | placeholder, skip unless `BodyBase/` is present | 0 | 0 |
 | 8 | `BgOverlay` | 1 to 3 | 39 | 39 |
 | 9 | `BgDust` | exactly 1 | 13 | 13 |
 | 10 | `BgSpiral` | exactly 1 | 39 | 39 |
@@ -103,6 +105,16 @@ This is the canonical stack order stored in the registry, from top to bottom:
 - Subfolders: none
 - Styles: none
 - Notes: empty placeholder for future use and currently skipped by selection logic
+
+### BodyBase
+
+- Activation: enabled automatically when `zkPhilLayers/BodyBase/` exists
+- Expected subfolders: `BodyBase1/`, `BodyBase2/`, `BodyBase3/`, `BodyBase4/`
+- Expected file pattern: `BodyBase{style}{Color}.svg`
+- Notes:
+- occupies the same stack slot as the old `Special` placeholder
+- auto-matches the selected `Body` style and color
+- renders underneath `Body`
 
 ### BgOverlay
 

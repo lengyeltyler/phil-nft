@@ -11,10 +11,17 @@ const deployment = readJson(path.join(DEPLOYMENTS_DIR, "sepolia-addresses.json")
 const frontendContracts = readJson(path.join(FRONTEND_DIR, "public", "contracts.json"));
 
 const rpcUrl = process.env.RPC_URL_SEPOLIA || process.env.RPC_URL;
+const hasLiveRpcUrl = Boolean(
+  rpcUrl
+    && !rpcUrl.includes("your_project_id")
+    && !rpcUrl.includes("your_api_key")
+    && !rpcUrl.includes("your_rpc")
+    && !rpcUrl.includes("placeholder")
+);
 
 test(
   "frontend runtime config points at the live Sepolia contracts",
-  { skip: !deployment || !rpcUrl || !deployment.contracts?.philNft },
+  { skip: !deployment || !hasLiveRpcUrl || !deployment.contracts?.philNft },
   async () => {
     assert.equal(frontendContracts.contracts.philNft.address, deployment.contracts.philNft);
     assert.equal(frontendContracts.contracts.layerRegistry.address, deployment.contracts.layerRegistry);

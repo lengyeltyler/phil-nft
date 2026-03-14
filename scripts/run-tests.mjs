@@ -10,6 +10,7 @@ const TEST_RPC_URL = "http://127.0.0.1:8545";
 const TEST_FILES = [
   path.join("test", "svg-storage.test.mjs"),
   path.join("test", "layer-registry.test.mjs"),
+  path.join("test", "body-base.test.mjs"),
   path.join("test", "phil-nft.test.mjs")
 ];
 
