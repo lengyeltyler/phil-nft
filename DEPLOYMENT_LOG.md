@@ -7,11 +7,24 @@
 - Chain ID: `11155111`
 - Deployer: `0x4Ee37995416698B0CdBE10dA68d5Fc182dC3Dc62`
 
-## Contract addresses
+## Art backend addresses
 
 - `PhilSVGStorage`: `0x77C1A28296d39fb91F7575e85A4493E5036B8A4c`
 - `PhilLayerRegistry`: `0xdA7213b2EB8FE33993655865b8e089908d29A0eB`
 - `PhilNFT`: `0xAeE433F6B58340925B22341a0673e4019427194E`
+
+## Legacy stack addresses
+
+- `PhilRenderer`: `0x390c00BBc252263CB0a1e5E60bca8bdFfA9f2784`
+- `ProofGateTest13`: `0x76D505EC2b0Ee932A47AF7e9666A22CD1c6EBD75`
+- `PhilTestMint`: `0xbd5C1EE0e4Fa290f8A18293Ff92427DaCe5cFFD5`
+- `PhilWeb3`: `0xe70ff7eE79d4c46B16B09a2F782E6458915C88d7`
+- `PhilMarketplace`: `0x8dF18310C9F55ed9B65329900F3aAe4fbA94e821`
+
+## 4337 rollout status
+
+- Live Sepolia deployment attempted: `false`
+- Reason: `STARKNET_CORE` and `L2_UNLOCK_VERIFIER` were not configured, so `scripts/deploy_4337.mjs` correctly remained blocked
 
 ## Upload totals
 

@@ -1,0 +1,10 @@
+{
+  "chainId": 11155111,
+  "PhilMarketplace": "0x8dF18310C9F55ed9B65329900F3aAe4fbA94e821",
+  "PhilTestMint": "0xbd5C1EE0e4Fa290f8A18293Ff92427DaCe5cFFD5",
+  "protocolFeeBps": 0,
+  "royaltyBps": 369,
+  "royaltyRecipient": "0x4Ee37995416698B0CdBE10dA68d5Fc182dC3Dc62",
+  "owner": "0x4Ee37995416698B0CdBE10dA68d5Fc182dC3Dc62",
+  "paused": false
+}

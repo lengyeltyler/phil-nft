@@ -1,32 +1,39 @@
-# Phil NFT
+# zkPhil
 
-Phil is an open-source on-chain generative SVG NFT project deployed on Sepolia for this testnet release. The artwork is built from the `zkPhilLayers/` asset set, uploaded as raw SVG, and composited on-chain by the ERC-721 contract.
+zkPhil is the public Sepolia testnet build of Phil: the legacy proof-gated mint, marketplace, backend signer flow, and account-abstraction stack wired to the new `zkPhilLayers` art backend. The art pipeline changed; the broader product surface stayed.
 
-This repository is the clean public release for the Sepolia test deployment. Mainnet is forthcoming.
+Code in this repo is licensed under [MIT](./LICENSE). SVG artwork in [`zkPhilLayers/`](./zkPhilLayers) is released under [CC0 1.0](./LICENSE-ARTWORK).
 
-## Licenses
+## Sepolia deployments
 
-- Code and smart contracts: MIT, see [LICENSE](LICENSE)
-- Artwork in `zkPhilLayers/`: CC0 1.0 Universal, see [LICENSE-ARTWORK](LICENSE-ARTWORK)
+### Art backend
 
-## Sepolia deployment
-
-- Date: `2026-03-14`
-- Network: `Sepolia`
 - `PhilSVGStorage`: `0x77C1A28296d39fb91F7575e85A4493E5036B8A4c`
 - `PhilLayerRegistry`: `0xdA7213b2EB8FE33993655865b8e089908d29A0eB`
 - `PhilNFT`: `0xAeE433F6B58340925B22341a0673e4019427194E`
 
-Canonical deployment metadata lives in `deployments/sepolia-addresses.json`.
+### Legacy stack on top of the new art backend
 
-## What is included
+- `PhilRenderer`: `0x390c00BBc252263CB0a1e5E60bca8bdFfA9f2784`
+- `ProofGateTest13`: `0x76D505EC2b0Ee932A47AF7e9666A22CD1c6EBD75`
+- `PhilTestMint`: `0xbd5C1EE0e4Fa290f8A18293Ff92427DaCe5cFFD5`
+- `PhilWeb3`: `0xe70ff7eE79d4c46B16B09a2F782E6458915C88d7`
+- `PhilMarketplace`: `0x8dF18310C9F55ed9B65329900F3aAe4fbA94e821`
 
-- raw SVG source artwork in `zkPhilLayers/`
-- Solidity contracts for storage, layer registration, and ERC-721 minting
-- Sepolia deployment and upload scripts
-- tests for storage, registry, NFT rendering, and frontend connectivity
-- the Vite frontend wired to the live Sepolia deployment
-- `upload-manifest.json` and `DEPLOYMENT_LOG.md` from the current testnet run
+The live art backend addresses are stored in [`deployments/sepolia-addresses.json`](./deployments/sepolia-addresses.json). The hybrid legacy-stack deployment is stored in [`deployments/stark_11155111.json`](./deployments/stark_11155111.json), and the marketplace deployment is stored in [`deployments/marketplace_11155111.json`](./deployments/marketplace_11155111.json).
+
+## Status
+
+- The old proof-gated mint flow, on-chain renderer interface, ERC-4804 gateway, and CryptoPunks-style marketplace are wired to `zkPhilLayers`.
+- The 4337 unlock/paymaster deployment scripts are still present, but live Sepolia broadcast requires `STARKNET_CORE` and `L2_UNLOCK_VERIFIER` in `.env`. Those were not available in this pass, so the 4337 Sepolia rollout is pending.
+- This is a Sepolia testnet release. Mainnet is still forthcoming.
+
+## Docs
+
+- Architecture: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)
+- Layer structure: [`docs/LAYERS.md`](./docs/LAYERS.md)
+- Deployment notes: [`docs/AUDIT_SEPOLIA.md`](./docs/AUDIT_SEPOLIA.md)
+- Deployment log: [`DEPLOYMENT_LOG.md`](./DEPLOYMENT_LOG.md)
 
 ## Setup
 
@@ -34,47 +41,55 @@ Canonical deployment metadata lives in `deployments/sepolia-addresses.json`.
 
 ```bash
 npm install
+cd server-ts && npm install && cd ..
 ```
 
-2. Copy the environment template:
+2. Create your local env file:
 
 ```bash
 cp .env.example .env
 ```
 
-3. Fill in the variables in `.env`:
+3. Fill in the required values in `.env`:
 
 - `RPC_URL_SEPOLIA`
 - `PRIVATE_KEY`
-- `VITE_PUBLIC_SEPOLIA_RPC_URL` if you want a custom frontend read RPC
-- `VITE_WALLETCONNECT_PROJECT_ID` if you want WalletConnect
-- `ETHERSCAN_API_KEY` if you plan to add verification support later
+- `ALLOWLIST_SIGNER_KEY`
+- `PAYMASTER_SIGNER_KEY`
+- `PROGRAM_HASH`
+- `DROP_ID`
+
+For live 4337 Sepolia deployment you also need:
+
+- `STARKNET_CORE`
+- `L2_UNLOCK_VERIFIER`
 
 ## Common commands
 
 ```bash
 npm run compile
-npm run catalog:build
-npm run upload:sepolia
-npm run deploy:sepolia
-npm run export:abis
-npm run frontend:dev
-npm run frontend:build
 npm test
+npm run frontend:build
 ```
 
-Notes:
+### Deploy the hybrid legacy stack on Sepolia
 
-- `npm run upload:sepolia` can reuse an existing storage deployment when `SVG_STORAGE_ADDRESS` is set.
-- `npm run deploy:sepolia` deploys fresh contracts, uploads the layer catalog, registers the 13-layer stack, and refreshes frontend contract config.
-- `npm test` compiles contracts, launches a local Hardhat node, and also checks the committed frontend config against Sepolia when `RPC_URL_SEPOLIA` or `RPC_URL` is available.
+```bash
+node scripts/deploy_stark.mjs
+node scripts/deploy_marketplace.mjs
+```
 
-## Documentation
+### Deploy the 4337 layer after Starknet bindings are set
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Layers](docs/LAYERS.md)
-- [Deployment log](DEPLOYMENT_LOG.md)
+```bash
+node scripts/deploy_4337.mjs
+npm run verify:sepolia
+```
 
-## Testnet note
+### Run the frontend preview
 
-This repository and the committed addresses are for Sepolia only. No mainnet contracts are published from this repo yet.
+```bash
+npm run frontend:dev
+```
+
+The Vite preview app reads the current Sepolia manifests at build time, so after a fresh `deploy_stark` it will automatically point at the latest `PhilRenderer`, `PhilTestMint`, `PhilWeb3`, `PhilLayerRegistry`, and `PhilSVGStorage` addresses.

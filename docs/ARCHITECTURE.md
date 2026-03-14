@@ -2,144 +2,134 @@
 
 ## Overview
 
-Phil is a Sepolia-only on-chain SVG NFT stack built from the `zkPhilLayers` directory. The pipeline is:
+zkPhil is a hybrid architecture:
 
-1. Scan `zkPhilLayers` and build a deterministic layer catalog.
-2. Upload every raw SVG to `PhilSVGStorage`.
-3. Register ordered layers, assets, and selectable variants in `PhilLayerRegistry`.
-4. Mint ERC-721 tokens from `PhilNFT`.
-5. Compose the final SVG inside `tokenURI` using the registered on-chain storage references.
+1. The new art backend lives in `zkPhilLayers` and is stored on-chain through `PhilSVGStorage` and `PhilLayerRegistry`.
+2. The legacy Phil product surface stays in place through `PhilRenderer`, `ProofGateTest13`, `PhilTestMint`, `PhilWeb3`, the backend signer service, and `PhilMarketplace`.
+3. The optional 4337 layer remains in the repo through `PhilAccount`, `PhilAccountFactory`, `PhilUnlockInbox`, and `PhilPaymaster`.
 
-This repo does not implement rarity weighting or domain-specific trait rules. Token selections are deterministic test selections only.
+The main change from the older stack is that `PhilRenderer` no longer assembles the removed fragment/palette route. It now keeps the old renderer interface but reads variants from `PhilLayerRegistry` and SVG bytes from `PhilSVGStorage`.
 
-## Contracts
+## Live Sepolia state
 
-### PhilSVGStorage
+### Art backend
 
-Responsibilities:
+- `PhilSVGStorage`: `0x77C1A28296d39fb91F7575e85A4493E5036B8A4c`
+- `PhilLayerRegistry`: `0xdA7213b2EB8FE33993655865b8e089908d29A0eB`
+- `PhilNFT`: `0xAeE433F6B58340925B22341a0673e4019427194E`
 
-- store raw SVG bytes without compression or transformation
-- support single-call uploads for files up to `24,576` bytes
-- support resumable chunked uploads for larger SVGs
-- deduplicate identical SVG content by content hash
-- return stored SVG bytes for downstream rendering
+### Legacy stack deployed on top of that backend
 
-Implementation notes:
+- `PhilRenderer`: `0x390c00BBc252263CB0a1e5E60bca8bdFfA9f2784`
+- `ProofGateTest13`: `0x76D505EC2b0Ee932A47AF7e9666A22CD1c6EBD75`
+- `PhilTestMint`: `0xbd5C1EE0e4Fa290f8A18293Ff92427DaCe5cFFD5`
+- `PhilWeb3`: `0xe70ff7eE79d4c46B16B09a2F782E6458915C88d7`
+- `PhilMarketplace`: `0x8dF18310C9F55ed9B65329900F3aAe4fbA94e821`
 
-- chunked uploads are initialized once, appended across one or more calls, and finalized after all bytes are stored
-- internal storage uses `SSTORE2`, so large SVGs may span multiple bytecode blobs even when written from one higher-level action
+### Pending Sepolia layer
 
-### PhilLayerRegistry
+The live 4337 rollout was not broadcast in this pass because `STARKNET_CORE` and `L2_UNLOCK_VERIFIER` were not configured locally. The code path is present and tested, but the live Sepolia deployment still needs those two values.
 
-Responsibilities:
+## Contract roles
 
-- preserve the 13-layer stack order
-- store layer metadata such as `minSelections` and `maxSelections`
-- register every uploaded asset with its storage reference
-- register higher-level variants that point at one or more asset records
+### Art backend
 
-Important cases:
+- `PhilSVGStorage`
+  - Stores raw SVG bytes with optional chunked upload.
+  - Deduplicates identical content by hash.
+- `PhilLayerRegistry`
+  - Stores the ordered 13-layer stack, asset records, and variant records.
+  - Preserves the `zkPhilLayers` folder-derived layer metadata.
+- `PhilNFT`
+  - Mints directly against the art backend.
+  - Remains in the repo and on Sepolia as the pure art-backend ERC-721.
 
-- `Eyes2` and `Eyes3` variants are two-asset composites made of frame plus lens
-- `BgOverlay` allows `1` to `3` selections
-- `Special` is an empty placeholder with `0` selectable assets
+### Legacy presentation + mint layer
 
-### PhilNFT
+- `PhilRenderer`
+  - Preserves `renderSvg(uint8,uint8,uint8,uint32)` and `tokenURI(...)`.
+  - Selects variants deterministically from the new layer registry.
+  - Builds a composite SVG by embedding raw stored SVGs as `<image>` layers.
+- `ProofGateTest13`
+  - Verifies backend-signed mint proofs.
+- `PhilTestMint`
+  - Uses the old mint parameter surface: `philId`, `paletteVariant`, `mixMode`, `mixSeed`.
+  - Defers final SVG composition to `PhilRenderer`.
+- `PhilWeb3`
+  - Exposes the renderer as a standalone ERC-4804 endpoint.
+- `PhilMarketplace`
+  - Secondary sale marketplace for `PhilTestMint`.
 
-Responsibilities:
+### Optional 4337 layer
 
-- mint ERC-721 tokens
-- pick valid layer variants for each token
-- render composite SVG output on-chain
-- return metadata and image payload from `tokenURI`
+- `PhilAccount`
+- `PhilAccountFactory`
+- `PhilUnlockInbox`
+- `PhilPaymaster`
 
-Rendering model:
+These remain part of the supported repo architecture and pass local tests. Live Sepolia deployment is gated on Starknet binding configuration.
 
-- registry order is stored as top to bottom
-- `PhilNFT` renders in reverse so the visual stack is bottom to top
-- each stored SVG is embedded as an `<image>` data URI layer to avoid ID, gradient, and defs collisions across independent source files
+## Render flow
 
-## Asset pipeline
+1. A caller supplies `philId`, `paletteVariant`, `mixMode`, and `mixSeed`.
+2. `PhilRenderer` derives deterministic variant selections layer by layer from those values.
+3. For each selected variant, it resolves asset IDs from `PhilLayerRegistry`.
+4. It loads the raw SVG bytes for each asset from `PhilSVGStorage`.
+5. It composites the final token image from bottom to top:
+   - `BgColor` first
+   - `Top` last
 
-`scripts/build-layer-catalog.mjs` and `src/layer-catalog.mjs` generate the canonical catalog from `zkPhilLayers`.
+This preserves the old renderer-facing API without restoring the removed fragment slot system.
 
-The catalog records:
+## Deployment flows
 
-- fixed layer order
-- supported colors
-- per-file byte size
-- asset grouping by style and subfolder
-- selectable variants for single-asset and multi-asset layers
+### Art backend
 
-Current catalog totals:
+The art backend is driven by:
 
-- `13` layers
-- `481` uploaded SVG files
-- `455` selectable variants
-- `58` chunked uploads
+- `scripts/build-layer-catalog.mjs`
+- `scripts/upload-svgs.mjs`
+- `scripts/deploy-sepolia.mjs`
 
-## Upload pipeline
-
-`scripts/upload-svgs.mjs` uses `src/sepolia-pipeline.mjs` to upload the catalog into `PhilSVGStorage`.
-
-Behavior:
-
-- walks `zkPhilLayers` in the canonical layer order
-- uploads files up to `24,576` bytes in one transaction
-- chunk-uploads files above that size
-- writes resumable progress to `deployments/upload-state.sepolia.json`
-- writes the final manifest to `upload-manifest.json`
-
-The upload manifest includes:
-
-- file name and relative path
-- byte size
-- content hash
-- on-chain SVG storage ID
-- whether the file was chunked
-- chunk count
-
-## Deployment outputs
-
-`scripts/deploy-sepolia.mjs` performs the full Sepolia pipeline and writes:
+Outputs:
 
 - `deployments/sepolia-addresses.json`
-- `generated/layer-catalog.json`
 - `upload-manifest.json`
+- `generated/layer-catalog.json`
 - `generated/registry-manifest.json`
-- `generated/abis/PhilSVGStorage.json`
-- `generated/abis/PhilLayerRegistry.json`
-- `generated/abis/PhilNFT.json`
-- `frontend-local/public/contracts.json`
 
-## Frontend integration
+### Legacy stack on top of the art backend
 
-The frontend is a Vite app in `frontend-local`.
+`scripts/deploy_stark.mjs` now:
 
-It loads:
+1. Reads the existing Sepolia art backend from `deployments/sepolia-addresses.json` unless explicit override env vars are set.
+2. Deploys `PhilRenderer` against `PhilLayerRegistry` + `PhilSVGStorage`.
+3. Deploys `ProofGateTest13`, `PhilTestMint`, and `PhilWeb3`.
+4. Writes `deployments/stark_11155111.json`.
 
-- deployed contract addresses
-- chain metadata
-- contract ABIs
+`scripts/deploy_marketplace.mjs` deploys `PhilMarketplace` against the active `PhilTestMint` address and writes `deployments/marketplace_11155111.json`.
 
-from `frontend-local/public/contracts.json`, which is generated from the Sepolia deployment record.
+`scripts/deploy_4337.mjs` still deploys the account-abstraction layer, but only after `STARKNET_CORE` and `L2_UNLOCK_VERIFIER` are configured.
 
-Frontend capabilities:
+## Frontend
 
-- read token data from Sepolia
-- connect MetaMask
-- connect WalletConnect
-- prompt a wallet switch to Sepolia
-- mint new Phil tokens
-- display rendered SVG output and selected layer info
+The Vite preview app in `frontend-local/` now reads the current deployment manifests at build time:
+
+- `deployments/stark_11155111.json`
+- `deployments/sepolia-addresses.json`
+
+That removes stale hardcoded preview addresses and keeps the Sepolia renderer view aligned with the latest hybrid deployment.
 
 ## Testing
 
-The test suite covers:
+`npm test` covers:
 
-- SVG storage single and chunked uploads
-- layer registry registration and lookups
-- NFT minting and composite ordering
-- frontend contract connectivity against deployment metadata
+- the art backend contracts (`PhilSVGStorage`, `PhilLayerRegistry`, `PhilNFT`)
+- the hybrid renderer path
+- proof-gated minting
+- paymaster payload validation
+- unlock-ticket account behavior
+- marketplace behavior
+- backend routes and signer checks
 
-`npm test` starts a local Hardhat JSON-RPC node and runs the Node test suite against it.
+The older fragment/palette asset pipeline is no longer the active render path and is not part of the main test matrix.

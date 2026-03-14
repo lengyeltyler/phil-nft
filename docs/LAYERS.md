@@ -49,7 +49,7 @@ This is the canonical stack order stored in the registry, from top to bottom:
 | 12 | `BgNebula` | exactly 1 | 117 | 117 |
 | 13 | `BgColor` | exactly 1 | 13 | 13 |
 
-`PhilNFT` renders these in reverse order so `BgColor` appears at the bottom and `Top` appears at the top.
+`PhilRenderer` and `PhilNFT` both render these in reverse order so `BgColor` appears at the bottom and `Top` appears at the top.
 
 ## Folder mapping
 

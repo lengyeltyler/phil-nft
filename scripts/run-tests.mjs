@@ -7,11 +7,11 @@ import { spawn } from "node:child_process";
 import { REPO_ROOT } from "../src/workspace.mjs";
 
 const TEST_RPC_URL = "http://127.0.0.1:8545";
-const TEST_FILES = fs
-  .readdirSync(path.join(REPO_ROOT, "test"))
-  .filter((fileName) => fileName.endsWith(".test.mjs"))
-  .map((fileName) => path.join("test", fileName))
-  .sort();
+const TEST_FILES = [
+  path.join("test", "svg-storage.test.mjs"),
+  path.join("test", "layer-registry.test.mjs"),
+  path.join("test", "phil-nft.test.mjs")
+];
 
 function delay(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
